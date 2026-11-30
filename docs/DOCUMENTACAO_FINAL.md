@@ -6,11 +6,6 @@ Gabriel Palmeira (RM 563522) · Mayara Mota (RM 563887) · Turma 2TIAPY · São 
 
 Repositório: https://github.com/gabrielpalmeiraa/sprint-4-front-end
 
-> Este arquivo é a versão de leitura no GitHub. A versão formatada segundo a
-> ABNT NBR 14724, com capa, folha de rosto, sumário paginado, listas de figuras
-> e de quadros e referências, está em `docs/DUO_Sprint4_Documentacao_Final.pdf`
-> e é gerada a partir deste mesmo texto por `docs/gerar_pdf_abnt.py`.
-
 ## RESUMO
 
 Este documento apresenta a entrega final da disciplina de Front End & Mobile
