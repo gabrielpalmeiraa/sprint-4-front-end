@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.DS_Store
+.venv/
+
+# Estado de execucao, gerado pela aplicacao
+data/telemetria.json
+data/eventos.json
+data/feedback.json

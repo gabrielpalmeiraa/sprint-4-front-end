@@ -1,0 +1,79 @@
+[
+  {
+    "id": "3c83a217-d27e-49ee-8c4a-7a30e4d13b20",
+    "criado_em": "2026-05-09T16:21:09.263546",
+    "tag": "EQ-001",
+    "modelo": "WEG W22",
+    "fabricante": "WEG",
+    "num_serie": "SN-2024-001",
+    "ano_fabricacao": 2023,
+    "potencia_kw": 15.0,
+    "tensao_v": 380,
+    "corrente_a": 28.5,
+    "rotacao_rpm": 1750,
+    "fator_potencia": 0.92,
+    "observacoes": "Motor elétrico trifásico WEG W22 utilizado na linha de beneficiamento de café. Monitorado pelo sistema DUO para detecção de anomalias e manutenção preditiva.",
+    "planta": "Planta Sul · MG",
+    "area": "Área de Beneficiamento",
+    "limites": {}
+  },
+  {
+    "tag": "EQ-002",
+    "modelo": "WEG W22 IR3",
+    "fabricante": "WEG",
+    "num_serie": "SN-2024-002",
+    "ano_fabricacao": 2024,
+    "planta": "Planta Sul · MG",
+    "area": "Área de Secagem",
+    "potencia_kw": 22.0,
+    "tensao_v": 380,
+    "corrente_a": 40.5,
+    "rotacao_rpm": 1780,
+    "fator_potencia": 0.89,
+    "limites": {},
+    "observacoes": "Motor do ventilador do secador rotativo. Opera em ciclo contínuo durante a safra.",
+    "id": "e1f258f5-b48a-4cd7-8036-850fb2d89c3e",
+    "criado_em": "2026-06-11T09:30:00"
+  },
+  {
+    "tag": "EQ-003",
+    "modelo": "WEG W21",
+    "fabricante": "WEG",
+    "num_serie": "SN-2023-114",
+    "ano_fabricacao": 2022,
+    "planta": "Planta Norte · MG",
+    "area": "Área de Triagem",
+    "potencia_kw": 7.5,
+    "tensao_v": 220,
+    "corrente_a": 15.8,
+    "rotacao_rpm": 1750,
+    "fator_potencia": 0.86,
+    "limites": {
+      "temperatura": {
+        "alerta": 50.0,
+        "critico": 65.0
+      }
+    },
+    "observacoes": "Motor da mesa densimétrica de triagem. Limite térmico reduzido por ficar em ambiente fechado.",
+    "id": "2abf6a22-8ff2-409e-ada5-6feee9a51ec8",
+    "criado_em": "2026-06-12T09:30:00"
+  },
+  {
+    "tag": "EQ-004",
+    "modelo": "Siemens 1LE1",
+    "fabricante": "Siemens",
+    "num_serie": "SN-2025-007",
+    "ano_fabricacao": 2025,
+    "planta": "Planta Norte · MG",
+    "area": "Área de Embalagem",
+    "potencia_kw": 11.0,
+    "tensao_v": 380,
+    "corrente_a": 21.3,
+    "rotacao_rpm": 1760,
+    "fator_potencia": 0.9,
+    "limites": {},
+    "observacoes": "Motor da esteira da linha de embalagem. Ativo mais novo da frota monitorada.",
+    "id": "4e76fc77-9c3b-4191-9086-4fdca6c62810",
+    "criado_em": "2026-06-13T09:30:00"
+  }
+]

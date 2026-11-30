@@ -1,0 +1,15 @@
+# Tema da aplicação.
+#
+# Os cards de alerta usam fundo escuro desde a Sprint 2, mas o projeto nunca
+# fixou o tema: em uma máquina com o Streamlit em modo claro, o texto claro dos
+# cards caía sobre fundo claro e a leitura ficava prejudicada. Fixar o tema aqui
+# garante que a apresentação tenha a mesma aparência em qualquer máquina.
+[theme]
+base = "dark"
+primaryColor = "#e74c3c"
+backgroundColor = "#0e0e1a"
+secondaryBackgroundColor = "#141425"
+textColor = "#f0f0f0"
+
+[server]
+headless = true
