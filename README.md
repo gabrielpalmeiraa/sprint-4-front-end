@@ -9,7 +9,8 @@ manutenção o alerta, o resumo do evento e a recomendação de ação.
 
 Integrantes: Gabriel Palmeira (RM 563522) e Mayara Mota (RM 563887).
 
-📄 **[Documentação final da Sprint 4](docs/DOCUMENTACAO_FINAL.md)**
+📄 **[Documentação final da Sprint 4](docs/DOCUMENTACAO_FINAL.md)** ·
+📘 **[versão em PDF, formatada pela ABNT NBR 14724](docs/DUO_Sprint4_Documentacao_Final.pdf)**
 
 ---
 
@@ -53,6 +54,17 @@ pip install -r requirements.txt   # inclui o pytest
 python3 -m pytest -q
 ```
 
+### Gerar o PDF da documentação
+
+O PDF em `docs/` é produzido a partir do mesmo markdown da documentação, com a
+formatação da ABNT NBR 14724 (capa, folha de rosto, sumário paginado, listas de
+figuras e de quadros, referências e apêndices).
+
+```bash
+pip install markdown weasyprint pypdf
+python3 docs/gerar_pdf_abnt.py
+```
+
 ---
 
 ## Funcionalidades por sprint
@@ -84,7 +96,8 @@ python3 -m pytest -q
 - Conversão de sinais compatível com o hardware (ESP32 e ACS712)
 - Placa do motor desenhada a partir do cadastro, sem dependência externa
 - API REST com API Key, trace_id, erros amigáveis e feedback dos resumos
-- 42 testes automatizados, incluindo testes de interface
+- Limite de vibração resolvido pela classe da máquina na ISO 10816-1
+- 44 testes automatizados, incluindo testes de interface
 
 ---
 
@@ -95,7 +108,7 @@ Python · Streamlit · Plotly · Pandas · FastAPI · Pydantic · httpx · pytes
 ## Estrutura
 
 ```
-duo-digital-twin/
+sprint-4-front-end/
 ├── app.py           Entrada da aplicação e navegação
 ├── views/           Telas
 ├── components/      Componentes de UI reutilizáveis

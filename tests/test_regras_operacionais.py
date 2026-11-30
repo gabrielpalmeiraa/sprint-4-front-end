@@ -24,7 +24,13 @@ from services.data_converter import (  # noqa: E402
 from services.equipment_service import listar_equipamentos  # noqa: E402
 from services.plant_service import filtrar  # noqa: E402
 
-MOTOR = {"tag": "EQ-TESTE", "modelo": "WEG W22", "fabricante": "WEG", "corrente_a": 28.5}
+MOTOR = {
+    "tag": "EQ-TESTE",
+    "modelo": "WEG W22",
+    "fabricante": "WEG",
+    "corrente_a": 28.5,
+    "potencia_kw": 15.0,
+}
 
 
 def test_limite_de_corrente_segue_a_corrente_nominal():
@@ -35,6 +41,39 @@ def test_limite_de_corrente_segue_a_corrente_nominal():
     # em carga nominal de placa, o que era o defeito corrigido na Sprint 4.
     assert tel.get_status(28.0, "corrente", limites) == "ALERTA"
     assert tel.get_status(20.0, "corrente", limites) == "NORMAL"
+
+
+def test_limite_de_vibracao_segue_a_classe_da_maquina_na_iso_10816_1():
+    # A norma separa as máquinas por potência, e as fronteiras de zona mudam
+    # com a classe. Até a Sprint 3 o alerta era uma constante de 4,5 mm/s, que
+    # é a fronteira B/C da classe III, de máquinas acima de 75 kW.
+    pequeno = tel.limites_para({**MOTOR, "potencia_kw": 7.5})
+    medio = tel.limites_para({**MOTOR, "potencia_kw": 22.0})
+    grande = tel.limites_para({**MOTOR, "potencia_kw": 110.0})
+
+    assert tel.classe_iso(7.5) == "I"
+    assert (pequeno["vibracao"]["alerta"], pequeno["vibracao"]["critico"]) == (1.8, 4.5)
+    assert (medio["vibracao"]["alerta"], medio["vibracao"]["critico"]) == (2.8, 7.1)
+    assert (grande["vibracao"]["alerta"], grande["vibracao"]["critico"]) == (4.5, 11.2)
+
+    # 3,0 mm/s é operação contínua para o motor de 22 kW e operação restrita
+    # para o de 7,5 kW. A constante global da Sprint 3 chamaria os dois de
+    # NORMAL.
+    assert tel.get_status(3.0, "vibracao", medio) == "ALERTA"
+    assert tel.get_status(3.0, "vibracao", pequeno) == "ALERTA"
+    assert tel.get_status(2.0, "vibracao", medio) == "NORMAL"
+    assert tel.get_status(2.0, "vibracao", pequeno) == "ALERTA"
+
+
+def test_simulacao_mantem_o_ativo_saudavel_na_sua_classe():
+    # A faixa saudável é relativa ao limite do ativo: motores de classes
+    # diferentes nascem ambos em operação contínua, e não um deles já em alerta.
+    for potencia in (7.5, 22.0):
+        eq = {**MOTOR, "tag": f"EQ-SIM-{potencia}", "potencia_kw": potencia}
+        limites = tel.limites_para(eq)
+        serie = tel.semear_historico(eq, dias=1)
+        acima = [r for r in serie if r["vibracao"] >= limites["vibracao"]["alerta"]]
+        assert len(acima) / len(serie) < 0.10
 
 
 def test_limite_personalizado_do_ativo_prevalece():

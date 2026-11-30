@@ -44,18 +44,44 @@ STATUS_ORDEM = {"CRÍTICO": 3, "ALERTA": 2, "NORMAL": 1}
 
 # Faixa saudável usada como baseline da simulação (média, desvio).
 BASELINE = {
-    "temperatura": (45.0, 3.0),
-    "vibracao": (3.0, 0.5),
+    "temperatura": (43.0, 2.5),
     "corrente": (0.60, 0.04),  # fração da corrente nominal do equipamento
 }
 
+# A vibração saudável é expressa como fração do limite de alerta do próprio
+# ativo, e não em valor absoluto, porque esse limite muda com a classe da
+# máquina (ver ISO_10816_1 abaixo). Assim um motor de 7,5 kW e um de 22 kW
+# operam ambos dentro da zona de operação contínua da sua classe.
+FRACAO_VIBRACAO_SAUDAVEL = (0.62, 0.12)  # média e desvio, em fração do alerta
+
 # Limites padrão quando o equipamento não traz limites próprios cadastrados.
-# Vibração: ISO 10816-1, máquinas classe II (15 a 75 kW) — fronteira B/C = 4,5 mm/s
-# e C/D = 7,1 mm/s em velocidade RMS.
 LIMITES_PADRAO = {
     "temperatura": {"alerta": 55.0, "critico": 70.0},
-    "vibracao": {"alerta": 4.5, "critico": 7.1},
+    "vibracao": {"alerta": 2.8, "critico": 7.1},
 }
+
+# Fronteiras de zona da ISO 10816-1 em velocidade RMS (mm/s), por classe de
+# máquina. A norma separa as máquinas pela potência: classe I até 15 kW,
+# classe II de 15 a 75 kW e classe III acima de 75 kW em base rígida.
+#
+# O alerta é posto na fronteira B/C, acima da qual a norma considera a máquina
+# em operação restrita, e o crítico na C/D, a partir da qual há risco de dano.
+# Até a Sprint 3 o alerta era uma constante global de 4,5 mm/s, que é a
+# fronteira B/C da classe III: um motor de 7,5 kW só entraria em alerta com
+# vibração duas vezes e meia acima do que a norma admite para ele.
+ISO_10816_1 = {
+    "I":   {"ate_kw": 15.0,    "alerta": 1.8, "critico": 4.5},
+    "II":  {"ate_kw": 75.0,    "alerta": 2.8, "critico": 7.1},
+    "III": {"ate_kw": float("inf"), "alerta": 4.5, "critico": 11.2},
+}
+
+
+def classe_iso(potencia_kw: float) -> str:
+    """Classe da máquina na ISO 10816-1, a partir da potência de placa."""
+    for classe, faixa in ISO_10816_1.items():
+        if potencia_kw < faixa["ate_kw"]:
+            return classe
+    return "III"
 
 # Frações da corrente nominal de placa usadas como limite de corrente.
 FATOR_CORRENTE = {"alerta": 0.90, "critico": 1.05}
@@ -73,8 +99,10 @@ def limites_para(eq: dict) -> dict:
     crítico operando na carga de placa.
 
     Agora os limites de corrente derivam da corrente nominal da própria ficha
-    técnica (90% da nominal para alerta, 105% para crítico) e o equipamento pode
-    sobrescrever qualquer limite pelo campo `limites` do cadastro.
+    técnica (90% da nominal para alerta, 105% para crítico), os de vibração
+    saem da classe da máquina na ISO 10816-1, que depende da potência de placa,
+    e o equipamento pode sobrescrever qualquer limite pelo campo `limites` do
+    cadastro.
     """
     limites = {k: dict(v) for k, v in LIMITES_PADRAO.items()}
 
@@ -84,11 +112,21 @@ def limites_para(eq: dict) -> dict:
         "critico": round(nominal * FATOR_CORRENTE["critico"], 1),
     }
 
+    faixa = ISO_10816_1[classe_iso(float(eq.get("potencia_kw") or 0))]
+    limites["vibracao"] = {"alerta": faixa["alerta"], "critico": faixa["critico"]}
+
     for sensor, valores in (eq.get("limites") or {}).items():
         if sensor in limites:
             limites[sensor].update(valores)
 
     return limites
+
+
+def _baseline_vibracao(limites: dict) -> tuple[float, float]:
+    """Média e desvio da vibração saudável, proporcionais ao limite do ativo."""
+    alerta = limites["vibracao"]["alerta"]
+    media, desvio = FRACAO_VIBRACAO_SAUDAVEL
+    return alerta * media, alerta * desvio
 
 
 def get_status(valor: float, sensor: str, limites: dict) -> str:
@@ -160,8 +198,8 @@ def semear_historico(eq: dict, dias: int = 7, passo_min: int = 10) -> list:
     inicio = datetime.now() - timedelta(minutes=passo_min * total)
 
     temp_med, temp_dp = BASELINE["temperatura"]
-    vib_med, vib_dp = BASELINE["vibracao"]
     cor_med, cor_dp = BASELINE["corrente"]
+    vib_med, vib_dp = _baseline_vibracao(limites)
 
     serie = []
     for i in range(total + 1):
@@ -169,7 +207,7 @@ def semear_historico(eq: dict, dias: int = 7, passo_min: int = 10) -> list:
         # Degradação progressiva nas últimas 8 horas, para dar ao vídeo de
         # demonstração uma tendência visível de desgaste no gráfico.
         restantes = total - i
-        fator = 1.0 + max(0.0, (48 - restantes) / 48) * 0.22 if restantes < 48 else 1.0
+        fator = 1.0 + max(0.0, (48 - restantes) / 48) * 0.12 if restantes < 48 else 1.0
         serie.append(
             _registro(
                 ts,
@@ -252,12 +290,13 @@ def avancar_leitura(eq: dict, forcar_anomalia: Optional[str] = None) -> dict:
     nominal = float(eq.get("corrente_a") or 0) or 20.0
     anterior = leitura_atual(eq)
 
+    vib_alvo, vib_dp = _baseline_vibracao(limites)
     alvo = {
         "temperatura": BASELINE["temperatura"][0],
-        "vibracao": BASELINE["vibracao"][0],
+        "vibracao": vib_alvo,
         "corrente": BASELINE["corrente"][0] * nominal,
     }
-    passo = {"temperatura": 1.6, "vibracao": 0.30, "corrente": nominal * 0.025}
+    passo = {"temperatura": 1.6, "vibracao": vib_dp * 0.85, "corrente": nominal * 0.025}
 
     nova = {}
     for sensor in SENSORES:

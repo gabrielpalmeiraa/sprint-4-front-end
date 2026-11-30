@@ -62,7 +62,7 @@ with aba_conv:
         "Valor bruto (contagem do ADC)",
         min_value=0.0,
         max_value=maximo,
-        value=min(2048.0, maximo),
+        value=min(2966.0, maximo),
         step=1.0,
     )
 
@@ -96,11 +96,37 @@ with aba_conv:
     elif nominal:
         st.success(f"Montagem compatível: lê até {alcance} A, contra {nominal} A nominais do ativo.")
 
-    m1, m2, m3, m4 = st.columns(4)
+    # Cada canal do ADC está ligado a um sensor, então a contagem bruta só tem
+    # uma leitura válida por vez: a do canal que a produziu. Até a Sprint 3 a
+    # tela convertia o mesmo número em corrente, temperatura e rotação ao mesmo
+    # tempo, o que exibia combinações fisicamente impossíveis (1,65 V valendo
+    # 0 A, 165 °C e 122.880 RPM na mesma linha).
+    canal = st.radio(
+        "Canal que produziu esta contagem",
+        ["Corrente (ACS712)", "Temperatura (LM35)", "Rotação (encoder)"],
+        horizontal=True,
+    )
+
+    m1, m2 = st.columns(2)
     m1.metric("Tensão no pino", f"{raw_to_volts(raw, vref, bits)} V")
-    m2.metric("Corrente", f"{raw_to_amperes(raw, sensibilidade, vref, bits, divisor=divisor)} A")
-    m3.metric("Temperatura", f"{raw_to_temperature(raw, vref, bits)} °C")
-    m4.metric("Rotação (pulsos/s)", f"{raw_to_rpm(int(raw))} RPM")
+    if canal.startswith("Corrente"):
+        m2.metric(
+            "Corrente",
+            f"{raw_to_amperes(raw, sensibilidade, vref, bits, divisor=divisor):.2f} A",
+            help="Desfaz o divisor, subtrai o offset de corrente zero e divide pela sensibilidade.",
+        )
+    elif canal.startswith("Temperatura"):
+        m2.metric(
+            "Temperatura",
+            f"{raw_to_temperature(raw, vref, bits)} °C",
+            help="Sensor linear de 10 mV/°C ligado direto ao pino.",
+        )
+    else:
+        m2.metric(
+            "Rotação",
+            f"{raw_to_rpm(int(raw))} RPM",
+            help="Contagem de pulsos por segundo do encoder, convertida para rotações por minuto.",
+        )
 
     with st.expander("ℹ️ Como a conversão é feita"):
         st.markdown(

@@ -37,7 +37,10 @@ areas = plant_service.listar_areas(planta)
 area = col_a.selectbox(
     "Área",
     areas,
-    format_func=lambda a: f"{a} ({contagem.get((planta, a), 0)} ativos)",
+    format_func=lambda a: (
+        f"{a} ({contagem.get((planta, a), 0)}"
+        f" {'ativo' if contagem.get((planta, a), 0) == 1 else 'ativos'})"
+    ),
 )
 
 st.divider()

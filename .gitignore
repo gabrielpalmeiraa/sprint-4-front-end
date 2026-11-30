@@ -7,3 +7,6 @@ __pycache__/
 data/telemetria.json
 data/eventos.json
 data/feedback.json
+
+# Arquivos intermediarios do gerador de PDF
+docs/_abnt.html

@@ -143,7 +143,12 @@ with st.expander("📋 Limites operacionais aplicados a este ativo"):
                     + (
                         "90% e 105% da corrente nominal de placa"
                         if s == "corrente"
-                        else ("ISO 10816-1, máquinas classe II" if s == "vibracao" else "padrão do projeto")
+                        else (
+                            f"ISO 10816-1, classe {tel.classe_iso(float(eq.get('potencia_kw') or 0))}"
+                            " (fronteiras B/C e C/D)"
+                            if s == "vibracao"
+                            else "padrão do projeto"
+                        )
                     )
                     + " |"
                     for s in SENSORES

@@ -61,6 +61,24 @@ def test_painel_permite_simular_anomalia_e_registra_evento():
     Cobre a jornada da demonstração: injetar o desvio e ver a transição de estado
     aparecer como notificação e no histórico.
     """
+    # Parte de um estado conhecido: sem isto o ativo pode já estar em alerta
+    # quando o teste roda depois de outros, e a injeção não produziria
+    # transição nenhuma para a tela notificar.
+    from services import telemetry_service as tel
+    from services.equipment_service import listar_equipamentos
+
+    eq = next(e for e in listar_equipamentos() if e["tag"] == "EQ-001")
+    limites = tel.limites_para(eq)
+    tel.registrar_leitura_manual(
+        eq,
+        {
+            "temperatura": limites["temperatura"]["alerta"] * 0.7,
+            "vibracao": limites["vibracao"]["alerta"] * 0.5,
+            "corrente": limites["corrente"]["alerta"] * 0.6,
+        },
+    )
+    assert tel.status_geral(tel.leitura_atual(eq), limites)[0] == "NORMAL"
+
     app = _abrir("views/00_painel_alertas.py")
 
     seletor = next(s for s in app.selectbox if s.label == "Simular anomalia em")
