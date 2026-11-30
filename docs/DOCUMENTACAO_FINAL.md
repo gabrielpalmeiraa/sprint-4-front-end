@@ -35,7 +35,7 @@ Esta Sprint 4 não trouxe requisito novo de produto. O trabalho foi de
 consolidação: fechar as lacunas que as três entregas anteriores deixaram em
 aberto, tornar demonstrável a jornada que o Challenge pede e propor o caminho
 para a arquitetura de produção. Todo avanço descrito aqui é rastreável por
-commit no repositório, e cada afirmação desta documentação tem como evidência um
+arquivo, comparando com a entrega da Sprint 3, e cada afirmação desta documentação tem como evidência um
 trecho de código, um print da aplicação ou um teste automatizado que a verifica.
 
 ---
@@ -44,8 +44,8 @@ trecho de código, um print da aplicação ou um teste automatizado que a verifi
 
 ### 2.1 Ponto de partida: o que a Sprint 3 entregou
 
-A entrega da Sprint 3 (commit `a444a73`, preservado no repositório como baseline
-desta sprint) continha:
+A entrega da Sprint 3 (repositório https://github.com/gabrielpalmeiraa/duo-digital-twin,
+com o vídeo de demonstração em https://youtu.be/Pg_XGtbdGbc) continha:
 
 * seis telas em Streamlit, navegadas por `st.navigation()`: painel de alertas,
   consulta, cadastro, dados brutos, navegação por planta e dashboard;
@@ -79,9 +79,9 @@ e módulo a módulo. O levantamento abaixo é o que guiou o trabalho desta sprin
 
 ### 2.3 O que foi feito: antes e depois
 
-> Os prints identificados como "antes" foram capturados executando o commit
-> `a444a73`, a entrega original da Sprint 3, preservada no repositório como
-> baseline justamente para permitir esta comparação lado a lado.
+> Os prints identificados como "antes" foram capturados executando o código
+> original da entrega da Sprint 3, sem nenhuma alteração, na mesma máquina e na
+> mesma data dos prints do "depois", para permitir a comparação lado a lado.
 
 #### Correção 1 · Fonte única de telemetria
 
@@ -281,16 +281,28 @@ trocar a origem do dado, não redesenhar a tela.
 | Massa de dados | Frota de teste passou de um para quatro ativos, distribuídos em duas plantas e quatro áreas |
 | Qualidade | 42 testes automatizados, incluindo testes de interface |
 
-### 2.4 Rastreabilidade: commits da Sprint 4
+### 2.4 Rastreabilidade: o que mudou em cada arquivo
 
-| Commit | Conteúdo |
-|---|---|
-| `a444a73` | Baseline: entrega da Sprint 3, ponto de partida |
-| `247fca8` | Fonte única de telemetria, limites por ativo, localização real |
-| `693fea4` | Telas consumindo a fonte única, componentes compartilhados, timer não bloqueante |
-| `74c86c3` | Protótipo de API REST com API Key, trace_id e feedback |
-| `72cd98b` | Suíte de testes |
-| `64d473e` | Tema escuro fixo e navegação única |
+A comparação com a Sprint 3 pode ser feita arquivo a arquivo. Cada docstring de
+módulo alterado nesta sprint tem uma seção "Mudanças da Sprint 4" que explica o
+que era antes e por que mudou, de modo que o próprio código documenta o diff.
+
+| Área | Arquivos | Situação em relação à Sprint 3 |
+|---|---|---|
+| Telemetria | `services/telemetry_service.py` | Novo. Fonte única de leituras, limites e status |
+| Telemetria | `services/data_generator.py` | Removido, substituído pelo serviço acima |
+| Localização | `services/plant_service.py` | Novo. Planta e área reais |
+| Alertas | `services/alert_service.py` | Reescrito para consumir a fonte única; eventos persistidos |
+| Cadastro | `services/equipment_service.py` | Alterado: localização, limites por ativo, TAG única, edição |
+| Conversão | `services/data_converter.py` | Alterado: sensor, referência do ESP32 e divisor parametrizados |
+| Telas | `pages/` para `views/` (6 telas) | Reescritas e movidas |
+| Componentes | `components/alert_components.py` | Alterado: cards compartilhados por todas as telas |
+| Componentes | `components/charts.py`, `components/nameplate.py` | Novos |
+| API | `api/` (main, security, observabilidade, schemas, routers) | Novo. Protótipo REST |
+| Integração | `services/gateway.py`, `api_client.py`, `settings.py` | Novos. Alternância entre origem local e API |
+| Feedback | `services/feedback_service.py` | Novo |
+| Qualidade | `tests/` (42 testes) | Novo |
+| Configuração | `.streamlit/config.toml`, `requirements.txt`, `.env.example` | Novos |
 
 Diferença acumulada entre a Sprint 3 e a entrega final: 47 arquivos alterados,
 3.660 linhas adicionadas e 696 removidas.

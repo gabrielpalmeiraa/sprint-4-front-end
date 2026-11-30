@@ -49,6 +49,7 @@ interface avisa e volta a servir os dados locais.
 ### Testes
 
 ```bash
+pip install -r requirements.txt   # inclui o pytest
 python3 -m pytest -q
 ```
 
